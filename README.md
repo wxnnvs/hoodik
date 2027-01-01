@@ -1,6 +1,6 @@
 # hoodik
 
-custom version of hoodik for [honami.wannes.cc](https://honami.wannes.cc)
+my custom version of hoodik
 
 ```bash
 chmod +x build.sh
