@@ -219,6 +219,7 @@ init()
 
         <template v-else>
           <h1 class="text-2xl text-brownish-700 dark:text-white">{{ $t('auth.login.title') }}</h1>
+          <p>test 123</p>
           <div v-if="legacyPrompt" class="mt-8 space-y-6" data-testid="login-legacy-confirm">
             <p class="text-sm text-brownish-700 dark:text-brownish-50">
               {{ $t('auth.login.legacyConfirm') }}
