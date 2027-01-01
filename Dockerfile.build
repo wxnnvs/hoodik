@@ -1,0 +1,31 @@
+FROM node:22-bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates curl musl-tools perl pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+      | sh -s -- --profile minimal -y \
+    && rustup toolchain install 1.95.0 --profile minimal \
+    && rustup default 1.95.0 \
+    && rustup target add wasm32-unknown-unknown x86_64-unknown-linux-musl \
+    && cargo install --locked --force wasm-pack@0.15.1
+
+WORKDIR /src
+COPY . .
+
+RUN corepack enable && yarn install --frozen-lockfile
+RUN yarn workspace @hoodik/transfer run wasm-pack \
+    && mkdir -p web/node_modules/transfer \
+    && cp -R transfer/pkg/. web/node_modules/transfer/
+RUN yarn workspace @hoodik/editor run build \
+    && yarn workspace @hoodik/web run build
+
+RUN cargo build --release --target x86_64-unknown-linux-musl -p hoodik --bin hoodik \
+    && mkdir -p /out/amd64 \
+    && cp target/x86_64-unknown-linux-musl/release/hoodik /out/amd64/hoodik
+
+FROM scratch AS export
+COPY --from=builder /out/ /
