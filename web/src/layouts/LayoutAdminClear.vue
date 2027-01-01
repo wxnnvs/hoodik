@@ -4,12 +4,16 @@ import { store as style } from '!/style'
 import { store as login } from '!/auth/login'
 import { ensureAdmin } from '!/auth'
 import { store as cryptoStore } from '!/crypto'
+import { store as register } from '!/auth/register'
+import BrandingAnnouncement from '@/components/ui/BrandingAnnouncement.vue'
 
 const styleStore = style()
 const router = useRouter()
 const route = useRoute()
 
 await ensureAdmin(router, route)
+const registerStore = register()
+await registerStore.getStatus()
 const crypto = cryptoStore()
 const loginStore = login()
 </script>
@@ -17,6 +21,7 @@ const loginStore = login()
 <template>
   <div :class="{ dark: styleStore.darkMode }">
     <div class="bg-paper-50 text-brownish-900 dark:bg-brownish-800 dark:text-dirty-white">
+      <BrandingAnnouncement />
       <slot :authenticated="loginStore.authenticated" :keypair="crypto.keypair" />
     </div>
   </div>

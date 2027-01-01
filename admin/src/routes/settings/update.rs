@@ -22,14 +22,22 @@ pub(crate) async fn update(
 
     let cipher = data.sharing.default_cipher();
     if cipher.is_empty() || Cipher::from_str(cipher).is_err() {
-        return Err(Error::as_validation("sharing.default_cipher", "unknown_cipher"));
+        return Err(Error::as_validation(
+            "sharing.default_cipher",
+            "unknown_cipher",
+        ));
     }
 
     // Narrower than the file cipher: only the two algorithms a link row
     // can store. AEGIS-128L is a valid file cipher and still not a link cipher.
     if !matches!(data.sharing.link_cipher(), "ascon128a" | "aegis256") {
-        return Err(Error::as_validation("sharing.link_cipher", "unknown_cipher"));
+        return Err(Error::as_validation(
+            "sharing.link_cipher",
+            "unknown_cipher",
+        ));
     }
+
+    data.branding.validate()?;
 
     context
         .settings

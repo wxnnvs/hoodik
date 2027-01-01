@@ -7,7 +7,9 @@ import * as ed25519 from '../cryptfns/ed25519'
 import { encodeBundle } from './bundle'
 import { rememberOpaqueAccount } from './opaqueAccounts'
 import { default as Api, type InnerValidationErrors } from '../api'
+import { store as branding } from '../branding'
 import { currentLocale } from '@/i18n'
+import type { Branding } from 'types/admin/settings'
 import type { Authenticated, CreateUser, CryptoStore, KeyPair, LoginStore, User } from 'types'
 import type { RouteLocation } from 'vue-router'
 
@@ -40,28 +42,44 @@ export const store = defineStore('register', () => {
   const _allowRegister = ref<boolean | null>(null)
 
   const allowRegister = computed<boolean | null>(() => _allowRegister.value)
+  const brandingStore = branding()
+  let statusRequest: Promise<boolean> | undefined
 
   /**
    * Public flag the SPA uses to decide whether to render the registration form
-   * and the "Create an Account" link on the login pages. Exposed by the server
-   * regardless of authentication state — only the boolean is shared, never the
-   * whitelist or blacklist rules.
+   * and the "Create an Account" link on the login pages. The response also
+   * provides public branding; whitelist and blacklist rules remain private.
    */
   async function getStatus(): Promise<boolean> {
     if (_allowRegister.value !== null) {
       return _allowRegister.value
     }
-
-    try {
-      const response = await Api.get<{ allow_register: boolean }>('/api/auth/register/status')
-      _allowRegister.value = response.body?.allow_register ?? true
-    } catch {
-      // Fall back to allowing the form to render so a transient outage cannot
-      // lock new users out. The server still rejects disallowed submissions.
-      _allowRegister.value = true
+    if (statusRequest) {
+      return statusRequest
     }
 
-    return _allowRegister.value
+    statusRequest = (async () => {
+      try {
+        const response = await Api.get<{ allow_register: boolean; branding?: Branding }>(
+          '/api/auth/register/status'
+        )
+        _allowRegister.value = response.body?.allow_register ?? true
+        if (response.body?.branding) {
+          brandingStore.setBranding(response.body.branding)
+        }
+      } catch {
+        // Fall back to allowing the form to render so a transient outage cannot
+        // lock new users out. The server still rejects disallowed submissions.
+        _allowRegister.value = true
+      }
+
+      return _allowRegister.value ?? true
+    })()
+    try {
+      return await statusRequest
+    } finally {
+      statusRequest = undefined
+    }
   }
 
   /**

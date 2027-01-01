@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { containerMaxW } from '@/config.js'
 import BaseLevel from '@/components/ui/BaseLevel.vue'
+import { store as branding } from '!/branding'
 
 const year = new Date().getFullYear()
+const brandingStore = branding()
 </script>
 
 <template>
@@ -10,7 +12,7 @@ const year = new Date().getFullYear()
     <BaseLevel>
       <div class="text-center md:text-left">
         <!-- eslint-disable-next-line @intlify/vue-i18n/no-raw-text -->
-        <b>{{ year }} Hoodik E2EE Drive</b>
+        <b>{{ year }} {{ brandingStore.branding.app_name }} E2EE Drive</b>
         <slot />
       </div>
     </BaseLevel>

@@ -117,6 +117,13 @@ async fn test_registration_allowed_fails_blacklist_cannot_register() {
 async fn test_register_status_reflects_setting() {
     let context = context::Context::mock_sqlite().await;
 
+    let mut settings = context.settings.inner().await.clone();
+    settings.branding.app_name = "Demo Drive".to_string();
+    settings.branding.primary_color = "#2255AA".to_string();
+    settings.branding.login_banner = "Welcome".to_string();
+    settings.branding.announcement = "Scheduled maintenance".to_string();
+    context.settings.replace_inner(settings).await;
+
     let app = test::init_service(server::app(context.clone())).await;
 
     let req = test::TestRequest::get()
@@ -126,6 +133,10 @@ async fn test_register_status_reflects_setting() {
     assert_eq!(resp.status(), StatusCode::OK);
     let body: serde_json::Value = test::read_body_json(resp).await;
     assert_eq!(body["allow_register"], serde_json::Value::Bool(true));
+    assert_eq!(body["branding"]["app_name"], "Demo Drive");
+    assert_eq!(body["branding"]["primary_color"], "#2255AA");
+    assert_eq!(body["branding"]["login_banner"], "Welcome");
+    assert_eq!(body["branding"]["announcement"], "Scheduled maintenance");
 
     let mut settings = context.settings.inner().await.clone();
     settings.users = serde_json::from_value::<Users>(serde_json::json!({

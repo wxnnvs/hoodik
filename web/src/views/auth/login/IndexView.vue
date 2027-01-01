@@ -6,6 +6,7 @@ import { AppForm, AppField, AppButton, AppCheckbox, AppCodeField } from '@/compo
 import * as yup from 'yup'
 import { store } from '!/auth/login'
 import { store as registerStore } from '!/auth/register'
+import { store as brandingStore } from '!/branding'
 import { store as cryptoStore } from '!/crypto'
 import { popIntendedRoute } from '!/auth'
 import { useRouter } from 'vue-router'
@@ -23,6 +24,7 @@ import {
 
 const login = store()
 const register = registerStore()
+const brand = brandingStore()
 const router = useRouter()
 const crypto = cryptoStore()
 const { t } = useI18n()
@@ -218,8 +220,30 @@ init()
         </template>
 
         <template v-else>
-          <h1 class="text-2xl text-brownish-700 dark:text-white">{{ $t('auth.login.title') }}</h1>
-          <p>test 123</p>
+          <div class="flex items-center gap-3">
+            <img
+              v-if="brand.branding.logo_url"
+              :src="brand.branding.logo_url"
+              :alt="brand.branding.app_name"
+              referrerpolicy="no-referrer"
+              class="max-h-12 max-w-16 object-contain"
+            />
+            <div>
+              <p class="text-sm font-semibold text-brownish-400 dark:text-brownish-50">
+                {{ brand.branding.app_name }}
+              </p>
+              <h1 class="text-2xl text-brownish-700 dark:text-white">
+                {{ $t('auth.login.title') }}
+              </h1>
+            </div>
+          </div>
+          <p
+            v-if="brand.branding.login_banner"
+            role="note"
+            class="mt-4 rounded-lg bg-paper-100 dark:bg-brownish-700 px-4 py-3 text-sm"
+          >
+            {{ brand.branding.login_banner }}
+          </p>
           <div v-if="legacyPrompt" class="mt-8 space-y-6" data-testid="login-legacy-confirm">
             <p class="text-sm text-brownish-700 dark:text-brownish-50">
               {{ $t('auth.login.legacyConfirm') }}
