@@ -1,18 +1,25 @@
 /* eslint-env node */
 
-const redish = {
-  50: '#F58596',
-  100: '#E2677B',
-  200: '#D8566B',
-  300: '#BA4054',
-  400: '#A63446', // native
-  500: '#A43144',
-  600: '#96293B',
-  700: '#811C2C',
-  800: '#610F1C',
-  900: '#300C13',
-  950: '#1C0508'
+const redishDefaults = {
+  50: '245 133 150',
+  100: '226 103 123',
+  200: '216 86 107',
+  300: '186 64 84',
+  400: '166 52 70',
+  500: '164 49 68',
+  600: '150 41 59',
+  700: '129 28 44',
+  800: '97 15 28',
+  900: '48 12 19',
+  950: '28 5 8'
 }
+
+const redish = Object.fromEntries(
+  Object.entries(redishDefaults).map(([shade, value]) => [
+    shade,
+    `rgb(var(--brand-primary-${shade}, ${value}) / <alpha-value>)`
+  ])
+)
 
 module.exports = {
   content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
@@ -88,7 +95,7 @@ module.exports = {
         800: '#2E3E46',
         900: '#20202C',
         950: '#0F0F15'
-      },
+      }
     },
     extend: {
       fontFamily: {

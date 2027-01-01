@@ -13,6 +13,8 @@ import NavBarItemPlain from '@/components/ui/NavBarItemPlain.vue'
 import AsideMenu from '@/components/ui/AsideMenu.vue'
 import StatusBar from '@/components/files/io/StatusBar.vue'
 import { store as cryptoStore } from '!/crypto'
+import { store as register } from '!/auth/register'
+import BrandingAnnouncement from '@/components/ui/BrandingAnnouncement.vue'
 import SearchButton from '@/components/files/search/SearchButton.vue'
 import SearchModal from '@/components/files/search/SearchModal.vue'
 import ResendActivationNotification from './components/ResendActivationNotification.vue'
@@ -23,6 +25,8 @@ const route = useRoute()
 const style = styleStore()
 
 await ensureAdmin(router, route)
+const registerStore = register()
+await registerStore.getStatus()
 const crypto = cryptoStore()
 const login = loginStore()
 
@@ -55,6 +59,7 @@ const menuClick = (event: Event, item: NavBarItem) => {
       :class="[layoutAsidePadding, { 'ml-72 lg:ml-0': isAsideMobileExpanded }]"
       class="pt-16 min-h-screen w-screen transition-position lg:w-auto bg-paper-50 text-brownish-900 dark:bg-brownish-800 dark:text-dirty-white"
     >
+      <BrandingAnnouncement />
       <NavBar
         v-if="login.authenticated"
         :menu="menuNavBar"

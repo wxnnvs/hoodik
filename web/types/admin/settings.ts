@@ -1,11 +1,23 @@
 export interface Data {
   users: Users
   sharing: Sharing
+  branding: Branding
   /**
    * Read-only deployment flag surfaced on the settings GET (not persisted).
    * When true the admin "send test email" card is hidden and its endpoint 403s.
    */
   mailer_disable_test?: boolean
+}
+
+export interface Branding {
+  /** Empty uses the application name from APP_NAME or the built-in default. */
+  app_name: string
+  /** An HTTPS URL or a path relative to the application origin. */
+  logo_url: string
+  /** Six-digit hexadecimal CSS color. */
+  primary_color: string
+  login_banner: string
+  announcement: string
 }
 
 export interface Users {

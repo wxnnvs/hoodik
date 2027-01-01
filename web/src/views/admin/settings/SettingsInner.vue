@@ -4,11 +4,14 @@ import type { Data } from 'types/admin/settings'
 import { ref } from 'vue'
 import UserSettings from './UserSettings.vue'
 import EmailSettings from './EmailSettings.vue'
+import BrandingSettings from './BrandingSettings.vue'
 import type { ErrorResponse } from '!/api'
+import { store as branding } from '!/branding'
 import { notify } from '@kyvg/vue3-notification'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const brandingStore = branding()
 
 const loading = ref(false)
 const settings = ref<Data>()
@@ -31,6 +34,7 @@ const save = async () => {
 
   try {
     settings.value = await updateInner(settings.value)
+    brandingStore.setBranding(settings.value.branding)
     notify({ text: t('admin.settings.saved'), type: 'success' })
   } catch (err) {
     const error = err as ErrorResponse<unknown>
@@ -44,16 +48,21 @@ await init()
 </script>
 <template>
   <div class="mb-8">
-    <h2 class="text-xs font-semibold text-brownish-400 dark:text-brownish-50 mb-3 px-1">{{ $t('admin.settings.title') }}</h2>
-    <div class="flex flex-col lg:flex-row gap-6">
-      <UserSettings
-        :class="mailerTestDisabled ? 'w-full' : 'w-full lg:w-7/12'"
-        v-model="settings"
-        :loading="loading"
-        :error="updateError"
-        @save="save"
-      />
-      <EmailSettings v-if="!mailerTestDisabled" class="w-full lg:w-5/12" :loading="loading" />
+    <h2 class="text-xs font-semibold text-brownish-400 dark:text-brownish-50 mb-3 px-1">
+      {{ $t('admin.settings.title') }}
+    </h2>
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <UserSettings
+          :class="mailerTestDisabled ? 'w-full' : 'w-full lg:w-7/12'"
+          v-model="settings"
+          :loading="loading"
+          :error="updateError"
+          @save="save"
+        />
+        <EmailSettings v-if="!mailerTestDisabled" class="w-full lg:w-5/12" :loading="loading" />
+      </div>
+      <BrandingSettings v-model="settings" :loading="loading" :error="updateError" @save="save" />
     </div>
   </div>
 </template>

@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { store as style } from '!/style'
 import PuppyLoader from '@/components/ui/PuppyLoader.vue'
+import BrandingAnnouncement from '@/components/ui/BrandingAnnouncement.vue'
+import { store as register } from '!/auth/register'
 import { ref } from 'vue'
 
 const styleStore = style()
+const registerStore = register()
 const puppyLoader = ref(true)
+
+await registerStore.getStatus()
 </script>
 
 <template>
   <div :class="{ dark: styleStore.darkMode }">
     <div class="bg-paper-50 text-brownish-900 dark:bg-brownish-800 dark:text-dirty-white">
+      <BrandingAnnouncement />
       <Suspense>
         <slot />
 

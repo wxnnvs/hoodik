@@ -17,6 +17,13 @@ function settings(mailer_disable_test?: boolean) {
       email_blacklist: { rules: [] }
     },
     sharing: { enabled: true, default_cipher: 'aegis256', link_cipher: 'ascon128a' },
+    branding: {
+      app_name: '',
+      logo_url: '',
+      primary_color: '#A43144',
+      login_banner: '',
+      announcement: ''
+    },
     mailer_disable_test
   }
 }

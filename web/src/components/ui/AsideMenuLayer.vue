@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { store as style } from '!/style'
 import { store as login } from '!/auth/login'
 import { store as crypto } from '!/crypto'
+import { store as branding } from '!/branding'
 import AsideMenuList from '@/components/ui/AsideMenuList.vue'
 import AsideMenuItem from '@/components/ui/AsideMenuItem.vue'
 import AsideFileTree from '@/components/ui/AsideFileTree.vue'
@@ -20,6 +21,7 @@ const props = defineProps<{
 
 const loginStore = login()
 const cryptoStore = crypto()
+const brandingStore = branding()
 const router = useRouter()
 const { t } = useI18n()
 
@@ -67,8 +69,7 @@ const styleStore = style()
 const lockAccountItem = computed(() => ({
   label: t('common.logout'),
   icon: mdiLogout,
-  class:
-    'border-t border-brownish-600 text-redish-100 hover:bg-brownish-700/50 hover:text-white',
+  class: 'border-t border-brownish-600 text-redish-100 hover:bg-brownish-700/50 hover:text-white',
   isLogout: true
 }))
 
@@ -80,7 +81,7 @@ const getAppsItem = computed(() => ({
   rel: 'noopener noreferrer'
 }))
 
-const name = computed(() => import.meta.env.APP_NAME || 'Hoodik')
+const name = computed(() => brandingStore.branding.app_name)
 const version = computed(() => import.meta.env.APP_VERSION || '')
 
 const menuClick = (event: Event, item: object) => {
@@ -111,6 +112,13 @@ const logoutAction = async () => {
         class="flex flex-row h-14 items-center justify-between dark:bg-brownish-900"
       >
         <div class="text-center flex-1 lg:text-left lg:pl-6 xl:text-center xl:pl-0">
+          <img
+            v-if="brandingStore.branding.logo_url"
+            :src="brandingStore.branding.logo_url"
+            :alt="name"
+            referrerpolicy="no-referrer"
+            class="inline-block max-h-8 max-w-10 object-contain mr-2 align-middle"
+          />
           <b class="font-black">
             {{ name }} <span class="text-xs">{{ version }}</span>
           </b>

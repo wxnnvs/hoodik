@@ -50,8 +50,15 @@ function buildSettings(overrides: Partial<Data> = {}): Data {
       email_blacklist: { rules: [] }
     },
     sharing: { enabled: true, default_cipher: 'aegis128l', link_cipher: 'ascon128a' },
+    branding: {
+      app_name: '',
+      logo_url: '',
+      primary_color: '#A43144',
+      login_banner: '',
+      announcement: ''
+    },
     ...overrides
-  } as Data
+  }
 }
 
 beforeEach(() => {
