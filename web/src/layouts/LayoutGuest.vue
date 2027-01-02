@@ -9,7 +9,8 @@ const styleStore = style()
 const registerStore = register()
 const puppyLoader = ref(true)
 
-await registerStore.getStatus()
+// This layout has no parent Suspense boundary, so keep setup synchronous.
+registerStore.getStatus()
 </script>
 
 <template>

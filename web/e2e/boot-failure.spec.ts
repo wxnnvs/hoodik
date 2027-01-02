@@ -26,6 +26,15 @@ test.describe('Boot guard', () => {
     await expect(page.getByTestId('boot-failure')).toHaveCount(0)
   })
 
+  test('login renders while branding status is pending', async ({ page }) => {
+    await page.unroute(registerStatus)
+    await page.route(registerStatus, () => {})
+    await page.goto('/auth/login')
+
+    await expect(page.locator('#email')).toBeVisible()
+    await expect(page.getByTestId('boot-failure')).toHaveCount(0)
+  })
+
   test('missing WebAssembly shows the reason instead of spinning', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'WebAssembly', { value: undefined, configurable: true })
